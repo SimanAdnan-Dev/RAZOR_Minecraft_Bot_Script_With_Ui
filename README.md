@@ -1,6 +1,11 @@
-# RAZOR Minecraft Bot Hosting — v1.7
+# RAZOR Minecraft Bot Hosting — v1.7 (Updated)
 
 **Developed By Siman Adnan**
+
+Project Currently I Am Using : https://razor-minecraft-bot.up.railway.app/
+
+Password: 1121 
+[This is my railway setup. Make yours if you want and use this repo.
 
 ## What this project does
 
@@ -11,12 +16,6 @@ RAZOR keeps one Mineflayer bot connected from Railway and provides:
 - A dashboard with server connection details, manual Java version selection, manual chat/login, activity logs and beginner instructions.
 
 Mobile Lite renders the 3D scene in the phone's browser using its own GPU/WebGL. Railway does not render a video stream; Railway runs the Mineflayer bot, maintains the world state and streams nearby world updates to the browser. Mobile Lite controls operate the same Mineflayer bot; they do not create a second Minecraft account or Minecraft connection.
-
-## Important deployment dependency fix
-
-`prismarine-viewer@1.33.0` uses the `canvas` module in its runtime viewer code, although its published package metadata lists `canvas` as a development dependency. The previous deployment failed with `Cannot find module 'canvas'` because production installs omit the viewer's dev dependencies. RAZOR v1.7 declares `canvas@3.2.5` as a direct production dependency so Railway installs it with the application.
-
-The project uses Railway Nixpacks and declares `canvas` in `dependencies`. Nixpacks' Node provider detects this package and adds the documented `libuuid` and `libGL` runtime libraries. `canvas@3.2.5` provides prebuilt binaries for supported Linux x64 glibc environments. If your Railway build environment changes architecture or the binary download is blocked, the canvas install may still require platform-specific build libraries; this ZIP cannot prove the remote Railway image until it is deployed.
 
 ## Railway variables
 
