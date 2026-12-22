@@ -1,0 +1,22 @@
+{
+  "name": "razor-minecraft-dashboard",
+  "version": "1.7.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check src/bot.js"
+  },
+  "dependencies": {
+    "express": "5.1.0",
+    "express-session": "1.18.2",
+    "http-proxy": "1.18.1",
+    "mineflayer": "4.39.1",
+    "mcraft-fun-mineflayer": "0.1.23",
+    "canvas": "3.2.5",
+    "prismarine-viewer": "1.33.0"
+  }
+}
