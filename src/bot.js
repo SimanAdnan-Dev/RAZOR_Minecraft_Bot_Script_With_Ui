@@ -152,15 +152,10 @@ export function createBotController ({ viewerPort = 25588, mobileViewerPort = 25
       })
       bot = current
 
-      // Full outgoing command logging is enabled by request. /login and /register
-      // passwords will be visible in the dashboard and Railway runtime logs.
-      const originalChat = current.chat.bind(current)
-      current.chat = (message, ...args) => {
-        const text = String(message)
-        const result = originalChat(text, ...args)
-        log('chat', `[OUTGOING] ${text}`, 'minecraft')
-        return result
-      }
+      // Do not wrap current.chat here: Mineflayer may finish installing its
+      // chat plugin after createBot() returns. Wrapping at this point can crash
+      // startup when current.chat is not available yet. Outgoing messages are
+      // logged in controller.chat(), immediately before sending.
     } catch (err) {
       state = { ...state, state: 'error', lastError: err.message }
       log('error', `Mineflayer could not create bot: ${err.stack || err.message}`, 'bot')
@@ -369,7 +364,13 @@ export function createBotController ({ viewerPort = 25588, mobileViewerPort = 25
     if (!bot || !state.connected || !state.protocolLoggedIn) {
       throw new Error('Chat is not ready until Minecraft protocol login is complete.')
     }
+    if (typeof bot.chat !== 'function') {
+      throw new Error('Mineflayer chat is not initialized yet. Wait for the bot login event, then try again.')
+    }
     bot.chat(message)
+    // User explicitly requested complete outgoing message visibility. This
+    // includes authentication commands and any passwords typed into chat.
+    log('chat', `[OUTGOING] ${String(message)}`, 'minecraft')
   }
 
   function safeJson (value) { try { return JSON.stringify(value) } catch { return String(value) } }
