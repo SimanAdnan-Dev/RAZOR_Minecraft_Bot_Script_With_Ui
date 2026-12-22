@@ -7,6 +7,10 @@ Project Currently I Am Using : https://razor-minecraft-bot.up.railway.app/
 Password: 1121 
 [This is my railway setup. Make yours if you want and use this repo.
 
+My Repo Link: https://github.com/SimanAdnan-Dev/RAZOR_Minecraft_Bot_Script_With_Ui
+
+Use It On Your Railway Account And Connect Repository
+
 ## What this project does
 
 RAZOR keeps one Mineflayer bot connected from Railway and provides:
