@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<title>RAZOR Mobile Lite</title>
+<style>
+:root{color-scheme:dark;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--panel:#101722ee;--line:#63708677;--white:#f4f7fb;--green:#59dfa0;--muted:#c7d0dc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#05070a;color:var(--white);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;overscroll-behavior:none}
+#game{position:fixed;inset:0;background:#080d14}#renderer{position:absolute;inset:0;width:100%;height:100%;border:0;background:#080d14;pointer-events:none}#lookZone{position:absolute;inset:0;z-index:2;touch-action:none}
+#topbar{position:absolute;z-index:8;top:var(--sat);left:var(--sal);right:var(--sar);height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:linear-gradient(#080b10cc,transparent);pointer-events:none}#topbar>*{pointer-events:auto}.brand{font-size:15px;font-weight:950;letter-spacing:3px}.status{background:#101722df;border:1px solid var(--line);border-radius:20px;padding:5px 9px;font-size:10px;color:#dce6f3;max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#788393;margin-right:6px}.dot.on{background:var(--green);box-shadow:0 0 8px #59dfa099}.top-actions{display:flex;gap:6px}
+button{font:700 11px system-ui}.iconbtn,.actionbtn,.hotkey{border:1px solid #ffffff45;background:#101722e8;color:white;border-radius:10px;min-width:38px;min-height:36px;padding:7px 10px;box-shadow:0 3px 12px #0005}.iconbtn:active,.actionbtn:active,.hotkey:active{background:#46617d}
+.joystick-area{position:absolute;z-index:5;left:calc(14px + var(--sal));bottom:calc(16px + var(--sab));width:142px;height:142px;touch-action:none}.joy-base{position:absolute;left:7px;top:7px;width:128px;height:128px;border-radius:50%;border:2px solid #e5edf766;background:#0c172780;box-shadow:inset 0 0 24px #0008,0 5px 18px #0006}.joy-knob{position:absolute;left:42px;top:42px;width:58px;height:58px;border-radius:50%;border:2px solid #ffffffb8;background:#d9e5f1a8;box-shadow:0 4px 16px #0009;pointer-events:none}.joy-label{position:absolute;left:0;right:0;bottom:-16px;text-align:center;color:#ffffffa8;font-size:9px;letter-spacing:1px}
+.right-controls{position:absolute;z-index:6;right:calc(12px + var(--sar));bottom:calc(12px + var(--sab));display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,45px);gap:6px;touch-action:none}.actionbtn{min-width:0;padding:5px;font-size:10px;border-radius:14px;background:#101722e8}.jump{grid-column:3;grid-row:1;background:#354b64ef}.sprint{grid-column:2;grid-row:1}.sneak{grid-column:1;grid-row:1}.attack{grid-column:3;grid-row:2;background:#573a37ef}.use{grid-column:2;grid-row:2;background:#354b64ef}.chat-toggle{grid-column:1;grid-row:2}.hotbar{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--sab));display:flex;gap:3px;max-width:calc(100vw - 330px);overflow-x:auto;background:#0a1119d9;border:1px solid #ffffff45;border-radius:9px;padding:4px;touch-action:pan-x}.hotkey{min-width:28px;min-height:30px;padding:4px;border-radius:5px;font-size:10px;background:#172332ed}.hotkey.active{border:2px solid #f6d96a;background:#5b5036}
+.chat-panel{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);background:#0d141fee;border:1px solid #8192a9;border-radius:14px;padding:14px;box-shadow:0 15px 50px #000b;display:none;touch-action:auto}.chat-panel.open{display:block}.chat-panel h2{font-size:13px;margin:0 0 8px}.chat-panel input,.card input{width:100%;padding:12px;border-radius:8px;border:1px solid #73839a;background:#050910;color:white;font-size:16px;touch-action:auto}.chat-row{display:flex;gap:8px;margin-top:8px}.chat-row button{flex:1;padding:10px;border:0;border-radius:8px;font-weight:800}.smallnote{color:#aab6c6;font-size:10px;margin:8px 0 0}
+.overlay{position:absolute;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;background:#080d14ed;padding:22px;text-align:center}.overlay.hidden{display:none}.card{width:min(420px,100%);background:#111a26;border:1px solid #445269;border-radius:16px;padding:20px;box-shadow:0 15px 55px #0008}.card h1{font-size:22px;letter-spacing:3px;margin:0}.card p{font-size:13px;color:#c3cedc;line-height:1.55}.card button{border:0;border-radius:9px;padding:11px 16px;background:#e6edf6;color:#101720;font-weight:900}.portrait{display:none}.hidden{display:none!important}
+@media(orientation:portrait){.portrait{display:flex}.landscape-only{display:none!important}}@media(max-height:430px){#topbar{height:34px}.brand{font-size:13px}.iconbtn{min-height:30px;padding:5px 8px}.joystick-area{width:116px;height:116px;bottom:calc(8px + var(--sab))}.joy-base{width:104px;height:104px}.joy-knob{left:31px;top:31px;width:46px;height:46px}.right-controls{grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,39px);gap:5px;bottom:calc(8px + var(--sab))}.hotbar{bottom:calc(8px + var(--sab))}.hotkey{min-height:26px;min-width:25px}.joy-label{bottom:-11px}}
+</style>
+</head>
+<body>
+<div id="game">
+  <iframe id="renderer" title="RAZOR Mobile Lite Minecraft view" src="about:blank" allow="fullscreen" loading="eager"></iframe>
+  <div id="lookZone" aria-label="Swipe right side to look around"></div>
+  <header id="topbar"><div class="brand">RAZOR <span style="font-size:9px;color:#9eafc3;letter-spacing:1px">MOBILE LITE</span></div><div style="display:flex;align-items:center;gap:7px"><div class="status"><span id="dot" class="dot"></span><span id="state">WAITING FOR BOT</span></div><div class="top-actions"><button class="iconbtn" id="fullscreen" type="button">⛶</button><button class="iconbtn" id="back" type="button">EXIT</button></div></div></header>
+  <div class="joystick-area" id="joystick" aria-label="Movement joystick"><div class="joy-base"></div><div class="joy-knob" id="joyKnob"></div><div class="joy-label">MOVE</div></div>
+  <div class="hotbar" id="hotbar" aria-label="Hotbar"></div>
+  <div class="right-controls landscape-only"><button class="actionbtn sneak" data-hold="sneak">SNEAK</button><button class="actionbtn sprint" data-hold="sprint">SPRINT</button><button class="actionbtn jump" data-action="jump">JUMP</button><button class="actionbtn chat-toggle" id="chatOpen">CHAT</button><button class="actionbtn use" id="useBtn">USE</button><button class="actionbtn attack" id="attackBtn">HIT / MINE</button></div>
+  <section class="chat-panel" id="chatPanel"><h2>RAZOR CHAT</h2><form id="chatForm"><input id="chatInput" maxlength="256" autocomplete="off" placeholder="Message or /login command"><div class="chat-row"><button type="submit">SEND</button><button type="button" id="chatClose">CLOSE</button></div></form><p class="smallnote">Messages are sent through the existing Mineflayer bot. Outgoing text appears in the activity log.</p></section>
+  <div id="waiting" class="overlay"><div class="card"><h1>RAZOR MOBILE LITE</h1><p id="waitingText">Connect and spawn the bot from the main RAZOR dashboard first. Your phone browser renders the 3D world; Railway sends nearby bot world updates.</p><button id="retryViewer" type="button">CHECK CONNECTION</button><form id="waitingChatForm" class="hidden" style="margin-top:12px;text-align:left"><label for="waitingChatInput" style="display:block;color:#c3cedc;font-size:11px;margin-bottom:5px">MANUAL SERVER LOGIN / CHAT</label><input id="waitingChatInput" maxlength="256" autocomplete="off" placeholder="Example: /login your-password"><button type="submit" style="width:100%;margin-top:7px">SEND TO BOT</button></form><p class="smallnote">3-chunk low-load view · First person · Developed By Siman Adnan</p></div></div>
+  <div class="overlay portrait"><div class="card"><h1>ROTATE YOUR PHONE</h1><p>RAZOR Mobile Lite is designed for landscape gameplay. Rotate your phone sideways to use the joystick and game controls.</p><button id="tryLandscape" type="button">TRY LANDSCAPE</button><p class="smallnote">Developed By Siman Adnan</p></div></div>
+</div>
+<script>
+const $ = id => document.getElementById(id)
+let botReady = false
+let joyPointer = null
+let lookPointer = null
+let lastLook = null
+let joy = { x: 0, y: 0 }
+let holds = new Set()
+let lastControls = ''
+let controlTimer = null
+let lookTimer = null
+let lookDelta = { dx: 0, dy: 0 }
+let actionBusy = false
+
+async function post (url, data = {}) {
+  const response = await fetch(url, { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+  const result = await response.json().catch(() => ({}))
+  if (response.status === 401) throw new Error('Dashboard session expired. Return to RAZOR, unlock again, then reopen Mobile Lite.')
+  if (!response.ok) throw new Error(result.error || `Request failed (${response.status})`)
+  return result
+}
+function waiting (text) { $('waitingText').textContent = text; $('waiting').classList.remove('hidden') }
+function ready () { $('waiting').classList.add('hidden') }
+async function updateStatus () {
+  try {
+    const response = await fetch('/api/status', { credentials: 'same-origin', cache: 'no-store' })
+    if (response.status === 401) { botReady = false; waiting('Dashboard login required. Return to the main RAZOR page, unlock it, then reopen Mobile Lite.'); releaseAll(false); return }
+    if (!response.ok) throw new Error(`Status request failed (${response.status})`)
+    const status = await response.json()
+    $('state').textContent = String(status.state || 'disconnected').replaceAll('-', ' ').toUpperCase()
+    $('dot').className = 'dot' + (status.connected ? ' on' : '')
+    if (status.mobileViewerReady && status.spawned) {
+      botReady = true
+      $('waitingChatForm').classList.add('hidden')
+      const frame = $('renderer')
+      if (frame.src === 'about:blank' || !frame.src.includes('/mobile-render/')) frame.src = '/mobile-render/'
+      ready()
+    } else {
+      botReady = false
+      if (status.protocolLoggedIn) {
+        waiting('Minecraft protocol login is active. The 3D view starts after spawn. If the server asks for /login or /register, send it below while the server allows the session.')
+        $('waitingChatForm').classList.remove('hidden')
+      } else {
+        waiting(status.connected ? 'Bot socket connected; waiting for Minecraft protocol login. Manual chat becomes available after protocol login.' : 'Connect the bot from the main RAZOR dashboard first. This page renders the game locally on your phone.')
+        $('waitingChatForm').classList.add('hidden')
+      }
+    }
+  } catch (error) {
+    botReady = false
+    waiting(`Mobile viewer status unavailable: ${error.message}`)
+  }
+}
+function currentControls () {
+  return {
+    forward: joy.y < -0.22,
+    back: joy.y > 0.22,
+    left: joy.x < -0.22,
+    right: joy.x > 0.22,
+    jump: holds.has('jump'),
+    sprint: holds.has('sprint'),
+    sneak: holds.has('sneak')
+  }
+}
+async function sendControls (force = false) {
+  if (!botReady) return
+  const controls = currentControls()
+  const signature = JSON.stringify(controls)
+  if (!force && signature === lastControls) return
+  lastControls = signature
+  try { await post('/api/mobile/controls', { controls }) } catch (error) { $('state').textContent = 'CONTROL ERROR'; console.warn(error.message) }
+}
+function pulseControls () {
+  if (controlTimer) return
+  controlTimer = setInterval(() => sendControls(true), 300)
+}
+function stopPulse () {
+  if (controlTimer) clearInterval(controlTimer)
+  controlTimer = null
+}
+function releaseAll (send = true) {
+  joy = { x: 0, y: 0 }
+  holds.clear()
+  joyPointer = null
+  $('joyKnob').style.transform = 'translate(0px,0px)'
+  stopPulse()
+  if (send) post('/api/mobile/stop').catch(() => {})
+}
+function updateJoy (event) {
+  const rect = $('joystick').getBoundingClientRect()
+  const cx = rect.left + rect.width / 2
+  const cy = rect.top + rect.height / 2
+  let dx = event.clientX - cx
+  let dy = event.clientY - cy
+  const max = Math.min(rect.width, rect.height) * 0.38
+  const length = Math.hypot(dx, dy)
+  if (length > max) { dx = dx / length * max; dy = dy / length * max }
+  joy = { x: dx / max, y: dy / max }
+  $('joyKnob').style.transform = `translate(${dx}px,${dy}px)`
+  pulseControls()
+  sendControls().catch(() => {})
+}
+$('joystick').addEventListener('pointerdown', event => {
+  if (!botReady || joyPointer !== null) return
+  event.preventDefault()
+  joyPointer = event.pointerId
+  $('joystick').setPointerCapture(event.pointerId)
+  updateJoy(event)
+})
+$('joystick').addEventListener('pointermove', event => { if (event.pointerId === joyPointer) updateJoy(event) })
+function endJoy (event) {
+  if (event.pointerId !== joyPointer) return
+  joyPointer = null
+  joy = { x: 0, y: 0 }
+  $('joyKnob').style.transform = 'translate(0px,0px)'
+  sendControls(true).catch(() => {})
+  if (!holds.size) stopPulse()
+}
+$('joystick').addEventListener('pointerup', endJoy)
+$('joystick').addEventListener('pointercancel', endJoy)
+
+for (const button of document.querySelectorAll('[data-hold]')) {
+  const key = button.dataset.hold
+  button.addEventListener('pointerdown', event => {
+    if (!botReady) return
+    event.preventDefault(); button.setPointerCapture(event.pointerId)
+    holds.add(key); pulseControls(); sendControls(true).catch(() => {})
+  })
+  const release = () => {
+    if (!holds.has(key)) return
+    holds.delete(key); sendControls(true).catch(() => {})
+    if (joyPointer === null && !holds.size) stopPulse()
+  }
+  button.addEventListener('pointerup', release)
+  button.addEventListener('pointercancel', release)
+  button.addEventListener('lostpointercapture', release)
+}
+
+$('lookZone').addEventListener('pointerdown', event => {
+  if (!botReady || joyPointer !== null) return
+  lookPointer = event.pointerId
+  lastLook = { x: event.clientX, y: event.clientY }
+  $('lookZone').setPointerCapture(event.pointerId)
+  if (!lookTimer) lookTimer = setInterval(flushLook, 55)
+})
+$('lookZone').addEventListener('pointermove', event => {
+  if (event.pointerId !== lookPointer || !lastLook) return
+  lookDelta.dx += event.clientX - lastLook.x
+  lookDelta.dy += event.clientY - lastLook.y
+  lastLook = { x: event.clientX, y: event.clientY }
+})
+async function flushLook () {
+  if (!botReady || (!lookDelta.dx && !lookDelta.dy)) return
+  const delta = { dx: Math.max(-250, Math.min(250, lookDelta.dx)), dy: Math.max(-250, Math.min(250, lookDelta.dy)) }
+  lookDelta = { dx: 0, dy: 0 }
+  try { await post('/api/mobile/look', delta) } catch (error) { console.warn(error.message) }
+}
+function endLook (event) {
+  if (event.pointerId !== lookPointer) return
+  lookPointer = null; lastLook = null
+  if (lookTimer) clearInterval(lookTimer)
+  lookTimer = null
+  flushLook()
+}
+$('lookZone').addEventListener('pointerup', endLook)
+$('lookZone').addEventListener('pointercancel', endLook)
+
+async function action (name) {
+  if (!botReady || actionBusy) return
+  actionBusy = true
+  try { await post('/api/mobile/action', { action: name }) }
+  catch (error) { $('state').textContent = 'ACTION ERROR'; console.warn(error.message) }
+  finally { actionBusy = false }
+}
+document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('pointerdown', event => { event.preventDefault(); action(button.dataset.action) }))
+$('attackBtn').addEventListener('pointerdown', event => { event.preventDefault(); action('attack') })
+$('useBtn').addEventListener('pointerdown', event => { event.preventDefault(); action('use') })
+for (let slot = 0; slot < 9; slot++) {
+  const button = document.createElement('button')
+  button.type = 'button'; button.className = 'hotkey' + (slot === 0 ? ' active' : ''); button.textContent = String(slot + 1)
+  button.addEventListener('click', () => action(`slot:${slot}`))
+  $('hotbar').appendChild(button)
+}
+$('chatOpen').addEventListener('click', () => $('chatPanel').classList.add('open'))
+$('chatClose').addEventListener('click', () => $('chatPanel').classList.remove('open'))
+$('chatForm').addEventListener('submit', async event => {
+  event.preventDefault()
+  const message = $('chatInput').value.trim()
+  if (!message) return
+  try { await post('/api/chat', { message }); $('chatInput').value = ''; $('chatPanel').classList.remove('open') }
+  catch (error) { alert(error.message) }
+})
+$('waitingChatForm').addEventListener('submit', async event => {
+  event.preventDefault()
+  const message = $('waitingChatInput').value.trim()
+  if (!message) return
+  const button = $('waitingChatForm').querySelector('button')
+  button.disabled = true
+  try { await post('/api/chat', { message }); $('waitingChatInput').value = ''; $('waitingText').textContent = 'Command sent. Waiting for the server response and world spawn.' }
+  catch (error) { $('waitingText').textContent = error.message }
+  finally { button.disabled = false }
+})
+$('fullscreen').addEventListener('click', async () => {
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen()
+    if (screen.orientation?.lock) await screen.orientation.lock('landscape').catch(() => {})
+  } catch {}
+})
+$('tryLandscape').addEventListener('click', async () => { try { if (screen.orientation?.lock) await screen.orientation.lock('landscape') } catch {} })
+$('back').addEventListener('click', () => { releaseAll(); location.href = '/' })
+$('retryViewer').addEventListener('click', updateStatus)
+window.addEventListener('blur', releaseAll)
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll() })
+window.addEventListener('pagehide', releaseAll)
+window.addEventListener('contextmenu', event => event.preventDefault())
+updateStatus()
+setInterval(updateStatus, 1800)
+</script>
+</body>
+</html>
