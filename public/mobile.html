@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--panel:#101722ee;--line:#63708677;--white:#f4f7fb;--green:#59dfa0;--muted:#c7d0dc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#05070a;color:var(--white);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;overscroll-behavior:none}
-#game{position:fixed;inset:0;background:#080d14}#renderer{position:absolute;inset:0;width:100%;height:100%;border:0;background:#080d14;pointer-events:none}#lookZone{position:absolute;inset:0;z-index:2;touch-action:none}
+#game{position:fixed;inset:0;background:#080d14}#renderer{position:absolute;inset:0;width:100%;height:100%;border:0;background:#080d14;pointer-events:none}#lookZone{position:absolute;inset:0;z-index:2;touch-action:none}#crosshair{position:absolute;z-index:3;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);pointer-events:none;opacity:.78}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 2px #000}#crosshair:before{left:5px;top:0;width:2px;height:12px}#crosshair:after{left:0;top:5px;width:12px;height:2px}
 #topbar{position:absolute;z-index:8;top:var(--sat);left:var(--sal);right:var(--sar);height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:linear-gradient(#080b10cc,transparent);pointer-events:none}#topbar>*{pointer-events:auto}.brand{font-size:15px;font-weight:950;letter-spacing:3px}.status{background:#101722df;border:1px solid var(--line);border-radius:20px;padding:5px 9px;font-size:10px;color:#dce6f3;max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#788393;margin-right:6px}.dot.on{background:var(--green);box-shadow:0 0 8px #59dfa099}.top-actions{display:flex;gap:6px}
 button{font:700 11px system-ui}.iconbtn,.actionbtn,.hotkey{border:1px solid #ffffff45;background:#101722e8;color:white;border-radius:10px;min-width:38px;min-height:36px;padding:7px 10px;box-shadow:0 3px 12px #0005}.iconbtn:active,.actionbtn:active,.hotkey:active{background:#46617d}
 .joystick-area{position:absolute;z-index:5;left:calc(14px + var(--sal));bottom:calc(16px + var(--sab));width:142px;height:142px;touch-action:none}.joy-base{position:absolute;left:7px;top:7px;width:128px;height:128px;border-radius:50%;border:2px solid #e5edf766;background:#0c172780;box-shadow:inset 0 0 24px #0008,0 5px 18px #0006}.joy-knob{position:absolute;left:42px;top:42px;width:58px;height:58px;border-radius:50%;border:2px solid #ffffffb8;background:#d9e5f1a8;box-shadow:0 4px 16px #0009;pointer-events:none}.joy-label{position:absolute;left:0;right:0;bottom:-16px;text-align:center;color:#ffffffa8;font-size:9px;letter-spacing:1px}
@@ -21,11 +21,12 @@ button{font:700 11px system-ui}.iconbtn,.actionbtn,.hotkey{border:1px solid #fff
 <body>
 <div id="game">
   <iframe id="renderer" title="RAZOR Mobile Lite Minecraft view" src="about:blank" allow="fullscreen" loading="eager"></iframe>
-  <div id="lookZone" aria-label="Swipe right side to look around"></div>
-  <header id="topbar"><div class="brand">RAZOR <span style="font-size:9px;color:#9eafc3;letter-spacing:1px">MOBILE LITE</span></div><div style="display:flex;align-items:center;gap:7px"><div class="status"><span id="dot" class="dot"></span><span id="state">WAITING FOR BOT</span></div><div class="top-actions"><button class="iconbtn" id="fullscreen" type="button">⛶</button><button class="iconbtn" id="back" type="button">EXIT</button></div></div></header>
+  <div id="lookZone" aria-label="Swipe right side to look around"></div><div id="crosshair" aria-hidden="true"></div>
+  <header id="topbar"><div class="brand">RAZOR <span style="font-size:9px;color:#9eafc3;letter-spacing:1px">MOBILE LITE</span></div><div style="display:flex;align-items:center;gap:7px"><div class="status"><span id="dot" class="dot"></span><span id="state">WAITING FOR BOT</span></div><div class="top-actions"><button class="iconbtn" id="settingsToggle" type="button" aria-label="Mobile settings">⚙</button><button class="iconbtn" id="fullscreen" type="button">⛶</button><button class="iconbtn" id="back" type="button">EXIT</button></div></div></header>
   <div class="joystick-area" id="joystick" aria-label="Movement joystick"><div class="joy-base"></div><div class="joy-knob" id="joyKnob"></div><div class="joy-label">MOVE</div></div>
   <div class="hotbar" id="hotbar" aria-label="Hotbar"></div>
   <div class="right-controls landscape-only"><button class="actionbtn sneak" data-hold="sneak">SNEAK</button><button class="actionbtn sprint" data-hold="sprint">SPRINT</button><button class="actionbtn jump" data-action="jump">JUMP</button><button class="actionbtn chat-toggle" id="chatOpen">CHAT</button><button class="actionbtn use" id="useBtn">USE</button><button class="actionbtn attack" id="attackBtn">HIT / MINE</button></div>
+  <section class="chat-panel" id="settingsPanel"><h2>MOBILE SETTINGS</h2><label for="lookSensitivity">Look sensitivity</label><input id="lookSensitivity" type="range" min="1" max="20" value="8"><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="invertY" type="checkbox" style="width:auto"> Invert vertical look</label><label for="renderQuality" style="display:block;margin-top:10px">Render quality</label><select id="renderQuality" style="width:100%;padding:10px;background:#050910;color:white;border:1px solid #73839a;border-radius:8px"><option value="low">Low (2 chunks)</option><option value="balanced" selected>Balanced (3 chunks)</option><option value="clear">Clear (4 chunks)</option><option value="high">High (6 chunks)</option></select><div class="chat-row"><button type="button" id="saveSettings">SAVE SETTINGS</button><button type="button" id="closeSettings">CLOSE</button></div><p class="smallnote">Render quality applies when the mobile viewer starts; phone browser performs the 3D rendering.</p></section>
   <section class="chat-panel" id="chatPanel"><h2>RAZOR CHAT</h2><form id="chatForm"><input id="chatInput" maxlength="256" autocomplete="off" placeholder="Message or /login command"><div class="chat-row"><button type="submit">SEND</button><button type="button" id="chatClose">CLOSE</button></div></form><p class="smallnote">Messages are sent through the existing Mineflayer bot. Outgoing text appears in the activity log.</p></section>
   <div id="waiting" class="overlay"><div class="card"><h1>RAZOR MOBILE LITE</h1><p id="waitingText">Connect and spawn the bot from the main RAZOR dashboard first. Your phone browser renders the 3D world; Railway sends nearby bot world updates.</p><button id="retryViewer" type="button">CHECK CONNECTION</button><form id="waitingChatForm" class="hidden" style="margin-top:12px;text-align:left"><label for="waitingChatInput" style="display:block;color:#c3cedc;font-size:11px;margin-bottom:5px">MANUAL SERVER LOGIN / CHAT</label><input id="waitingChatInput" maxlength="256" autocomplete="off" placeholder="Example: /login your-password"><button type="submit" style="width:100%;margin-top:7px">SEND TO BOT</button></form><p class="smallnote">3-chunk low-load view · First person · Developed By Siman Adnan</p></div></div>
   <div class="overlay portrait"><div class="card"><h1>ROTATE YOUR PHONE</h1><p>RAZOR Mobile Lite is designed for landscape gameplay. Rotate your phone sideways to use the joystick and game controls.</p><button id="tryLandscape" type="button">TRY LANDSCAPE</button><p class="smallnote">Developed By Siman Adnan</p></div></div>
@@ -43,6 +44,11 @@ let controlTimer = null
 let lookTimer = null
 let lookDelta = { dx: 0, dy: 0 }
 let actionBusy = false
+let lookSensitivity = Number(localStorage.getItem('razor.lookSensitivity') || 8)
+let invertY = localStorage.getItem('razor.invertY') === 'true'
+$('lookSensitivity').value = String(lookSensitivity)
+$('invertY').checked = invertY
+$('renderQuality').value = localStorage.getItem('razor.renderQuality') || 'balanced'
 
 async function post (url, data = {}) {
   const response = await fetch(url, { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -182,7 +188,8 @@ $('lookZone').addEventListener('pointermove', event => {
 })
 async function flushLook () {
   if (!botReady || (!lookDelta.dx && !lookDelta.dy)) return
-  const delta = { dx: Math.max(-250, Math.min(250, lookDelta.dx)), dy: Math.max(-250, Math.min(250, lookDelta.dy)) }
+  const scale = lookSensitivity / 8
+  const delta = { dx: Math.max(-250, Math.min(250, lookDelta.dx * scale)), dy: Math.max(-250, Math.min(250, lookDelta.dy * scale * (invertY ? -1 : 1))) }
   lookDelta = { dx: 0, dy: 0 }
   try { await post('/api/mobile/look', delta) } catch (error) { console.warn(error.message) }
 }
@@ -195,6 +202,7 @@ function endLook (event) {
 }
 $('lookZone').addEventListener('pointerup', endLook)
 $('lookZone').addEventListener('pointercancel', endLook)
+document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); lookPointer = null; lastLook = null; lookDelta = { dx: 0, dy: 0 }; if (lookTimer) clearInterval(lookTimer); lookTimer = null } })
 
 async function action (name) {
   if (!botReady || actionBusy) return
@@ -212,6 +220,9 @@ for (let slot = 0; slot < 9; slot++) {
   button.addEventListener('click', () => action(`slot:${slot}`))
   $('hotbar').appendChild(button)
 }
+$('settingsToggle').addEventListener('click', () => $('settingsPanel').classList.add('open'))
+$('closeSettings').addEventListener('click', () => $('settingsPanel').classList.remove('open'))
+$('saveSettings').addEventListener('click', () => { lookSensitivity = Number($('lookSensitivity').value); invertY = $('invertY').checked; localStorage.setItem('razor.lookSensitivity', String(lookSensitivity)); localStorage.setItem('razor.invertY', String(invertY)); localStorage.setItem('razor.renderQuality', $('renderQuality').value); $('settingsPanel').classList.remove('open'); $('state').textContent = 'SETTINGS SAVED' })
 $('chatOpen').addEventListener('click', () => $('chatPanel').classList.add('open'))
 $('chatClose').addEventListener('click', () => $('chatPanel').classList.remove('open'))
 $('chatForm').addEventListener('submit', async event => {
