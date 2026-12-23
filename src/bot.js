@@ -151,6 +151,10 @@ export function createBotController ({ viewerPort = 25588, mobileViewerPort = 25
         checkTimeoutInterval: 60000
       })
       bot = current
+      // The mcraft.fun plugin registers several protocol listeners by design.
+      // Disable the advisory threshold on this bot/client only; do not change the process-wide default.
+      current.setMaxListeners?.(0)
+      current._client?.setMaxListeners?.(0)
 
       // Do not wrap current.chat here: Mineflayer may finish installing its
       // chat plugin after createBot() returns. Wrapping at this point can crash
@@ -245,6 +249,12 @@ export function createBotController ({ viewerPort = 25588, mobileViewerPort = 25
       log('warning', `Minecraft connection ended: ${reason || 'socket closed'}. Review earlier messages for the reason.`, 'bot')
       closeMobileViewer(current).catch(() => {})
     })
+    current.on('forcedMove', (position) => {
+      if (bot !== current) return
+      const p = position || current.entity?.position
+      const coords = p && [p.x, p.y, p.z].every(Number.isFinite) ? `${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}` : 'unknown coordinates'
+      log('warning', `Server forced a position correction to ${coords}; this can explain movement snapping back.`, 'movement')
+    })
     current.on('physicsTick', () => {
       if (bot === current && Number.isFinite(current.player?.ping)) state.ping = current.player.ping
     })
@@ -323,7 +333,7 @@ export function createBotController ({ viewerPort = 25588, mobileViewerPort = 25
     const deltaX = Math.max(-250, Math.min(250, Number(dx) || 0))
     const deltaY = Math.max(-250, Math.min(250, Number(dy) || 0))
     const yaw = bot.entity.yaw - deltaX * 0.004
-    const pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, bot.entity.pitch + deltaY * 0.004))
+    const pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, bot.entity.pitch - deltaY * 0.004))
     lastMobileInputAt = Date.now()
     return bot.look(yaw, pitch, true)
   }
