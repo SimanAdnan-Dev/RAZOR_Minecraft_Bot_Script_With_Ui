@@ -370,7 +370,18 @@ export function createBotController ({ viewerPort = 25588, mobileViewerPort = 25
     stopMobileControls()
   }
 
+  function logPosition () {
+    const position = state.spawned ? bot?.entity?.position : null
+    if (!position) {
+      log('warning', '[BOT LOCATION] Bot is offline or not spawned yet.', 'bot')
+      return
+    }
+    log('info', `[BOT LOCATION] X: ${position.x}, Y: ${position.y}, Z: ${position.z}`, 'bot')
+  }
+
   function chat (message) {
+    // Local dashboard command: answered here and never sent to the server.
+    if (String(message).trim().toLowerCase() === '!pos') return logPosition()
     if (!bot || !state.connected || !state.protocolLoggedIn) {
       throw new Error('Chat is not ready until Minecraft protocol login is complete.')
     }
